@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mandarin Flashcard Studio</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & BASE RESET
+       Warm off-white canvas with refined jade/teal & amber accents.
+       ===================================================================== */
+    :root {
+      --bg: #f5f7f5;
+      --surface: #ffffff;
+      --surface-muted: #eef2f0;
+      --text: #162220;
+      --text-muted: #546662;
+      --text-subtle: #7c8e8a;
+      --border: #dbe2df;
+      --border-strong: #c2ceca;
+      --jade: #0d7a6d;
+      --jade-dark: #095f55;
+      --jade-soft: #e6f4f1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --amber-border: #fcd34d;
+      --rose: #be123c;
+      --rose-soft: #ffe4e6;
+      --shadow-sm: 0 1px 2px rgba(22, 34, 32, 0.05);
+      --shadow-md: 0 10px 28px -8px rgba(22, 34, 32, 0.09), 0 4px 10px -4px rgba(22, 34, 32, 0.04);
+      --shadow-lg: 0 18px 36px -12px rgba(13, 122, 109, 0.16);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-hanzi: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Micro Hei", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, select, textarea, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible {
+      outline: 2px solid var(--jade);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       HEADER
+       ===================================================================== */
+    .header {
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--jade);
+      color: #fff;
+      font-family: var(--font-hanzi);
+      font-weight: 700;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(13, 122, 109, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .pill-jade {
+      background: var(--jade-soft);
+      border-color: rgba(13, 122, 109, 0.25);
+      color: var(--jade-dark);
+    }
+
+    .pill-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--jade);
+    }
+
+    .btn-manage {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--jade);
+      padding: 0.42rem 0.82rem;
+      border-radius: 9px;
+      box-shadow: 0 2px 8px rgba(13, 122, 109, 0.24);
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-manage:hover {
+      background: var(--jade-dark);
+    }
+
+    .btn-manage:active {
+      transform: scale(0.97);
+    }
+
+    /* =====================================================================
+       MAIN CONTAINER
+       ===================================================================== */
+    .main {
+      flex: 1;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    /* =====================================================================
+       DECK SELECTOR PANEL
+       ===================================================================== */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .panel-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .link-btn {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--jade);
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    .link-btn:hover {
+      background: var(--jade-soft);
+    }
+
+    .link-btn.muted {
+      color: var(--text-muted);
+    }
+
+    .link-btn.muted:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .deck-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .deck-label {
+      position: relative;
+      display: block;
+      cursor: pointer;
+    }
+
+    .deck-checkbox {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .deck-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.65rem;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+
+    .deck-label:hover .deck-card {
+      border-color: var(--border-strong);
+    }
+
+    .deck-checkbox:checked + .deck-card {
+      border-color: var(--jade);
+      background: var(--jade-soft);
+      box-shadow: 0 0 0 1px var(--jade);
+    }
+
+    .deck-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .deck-count {
+      font-size: 0.68rem;
+      color: var(--text-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .check-box {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #fff;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .deck-checkbox:checked + .deck-card .check-box {
+      background: var(--jade);
+      border-color: var(--jade);
+    }
+
+    .check-box svg {
+      width: 11px;
+      height: 11px;
+      stroke: #fff;
+      stroke-width: 3;
+      fill: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .deck-checkbox:checked + .deck-card .check-box svg {
+      opacity: 1;
+    }
+
+    /* =====================================================================
+       STUDY TOOLBAR
+       ===================================================================== */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0.36rem 0.75rem;
+      border-radius: 7px;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.42rem 0.78rem;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s;
+    }
+
+    .toggle-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .toggle-btn.active {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .counter-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.78rem;
+      border-radius: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--jade);
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================================================
+       FLASHCARD STAGE (3D FLIP)
+       ===================================================================== */
+    .stage {
+      width: 100%;
+      max-width: 640px;
+      margin: 0.15rem auto 0;
+    }
+
+    .card-scene {
+      perspective: 1100px;
+      width: 100%;
+      height: 300px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (max-width: 480px) {
+      .card-scene {
+        height: 270px;
+      }
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-scene.is-flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    /* Used by snapToFront() to eliminate answer spoiler flashes */
+    .card-inner.no-transition {
+      transition: none !important;
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-md);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .card-scene:hover .card-face {
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      border-color: rgba(13, 122, 109, 0.35);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .deck-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      background: var(--jade-soft);
+      color: var(--jade-dark);
+    }
+
+    .status-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+    }
+
+    .status-tag.mastered {
+      background: var(--jade-soft);
+      color: var(--jade-dark);
+    }
+
+    .status-tag.review {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0;
+    }
+
+    .hanzi-lg {
+      font-family: var(--font-hanzi);
+      font-size: clamp(2.5rem, 8vw, 3.8rem);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+    }
+
+    .en-lg {
+      font-size: clamp(1.35rem, 4.5vw, 2rem);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      max-width: 92%;
+    }
+
+    .pinyin-main {
+      font-size: clamp(1.35rem, 4vw, 1.85rem);
+      font-weight: 700;
+      color: var(--jade);
+      letter-spacing: 0.02em;
+    }
+
+    .en-sub {
+      font-size: clamp(1rem, 3vw, 1.25rem);
+      font-weight: 500;
+      color: var(--text-muted);
+      max-width: 92%;
+    }
+
+    .hanzi-sub {
+      font-family: var(--font-hanzi);
+      font-size: 0.95rem;
+      color: var(--text-subtle);
+      margin-top: 0.25rem;
+    }
+
+    .card-hint {
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+    }
+
+    kbd {
+      font-family: inherit;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 0.1rem 0.38rem;
+      border-radius: 5px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-icon {
+      font-family: var(--font-hanzi);
+      font-size: 2rem;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--surface-muted);
+      color: var(--text-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 0.75rem;
+    }
+
+    .empty-state h3 {
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .empty-state p {
+      font-size: 0.85rem;
+    }
+
+    /* =====================================================================
+       ACTION BUTTONS
+       ===================================================================== */
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 560px) {
+      .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+      .btn-review { order: 1; }
+      .btn-gotit  { order: 2; }
+      .btn-prev   { order: 3; }
+      .btn-next   { order: 4; }
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.8rem 0.9rem;
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    }
+
+    .btn-action:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn-action:active {
+      transform: scale(0.97);
+    }
+
+    .btn-review {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .btn-review:hover {
+      background: #fde68a;
+    }
+
+    .btn-gotit {
+      background: var(--jade);
+      border-color: var(--jade);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(13, 122, 109, 0.25);
+    }
+
+    .btn-gotit:hover {
+      background: var(--jade-dark);
+      border-color: var(--jade-dark);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: auto;
+      padding-top: 1.25rem;
+      text-align: center;
+    }
+
+    .shortcuts {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem 1rem;
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+    }
+
+    /* =====================================================================
+       MODAL: MANAGE / IMPORT DECKS
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(22, 34, 32, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 60;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 48px -12px rgba(22, 34, 32, 0.25);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 1.05rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .modal-header h3 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .modal-close:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .modal-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding: 0 1.25rem;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0.7rem 0.6rem;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn.active {
+      color: var(--jade);
+      border-bottom-color: var(--jade);
+    }
+
+    .modal-body {
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 480px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .select-input, .textarea-input, .file-input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.7rem;
+      font-size: 0.84rem;
+      background: var(--surface);
+    }
+
+    .textarea-input {
+      min-height: 150px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .helper-text {
+      font-size: 0.73rem;
+      color: var(--text-subtle);
+      line-height: 1.45;
+    }
+
+    .import-msg {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.6rem 0.8rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .import-msg.ok {
+      background: var(--jade-soft);
+      color: var(--jade-dark);
+      border: 1px solid rgba(13, 122, 109, 0.25);
+    }
+
+    .import-msg.err {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1px solid rgba(190, 18, 60, 0.25);
+    }
+
+    .storage-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .storage-table th, .storage-table td {
+      text-align: left;
+      padding: 0.55rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .storage-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+    }
+
+    .storage-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      background: var(--jade);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--jade-dark);
+    }
+
+    .btn-danger {
+      background: var(--rose);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s;
+    }
+
+    .btn-danger:hover {
+      background: #9f1239;
+    }
+
+    .btn-secondary {
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    .modal-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding-top: 0.4rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">字</div>
+        <div>
+          <div class="brand-title">Mandarin Flashcard Studio</div>
+          <div class="brand-sub">Offline-First Business &amp; HSK 1–6 Studio</div>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span class="pill pill-jade" id="save-pill" title="Persistence engine status">
+          <span class="dot"></span>
+          <span id="save-status">Saved</span>
+        </span>
+        <span class="pill pill-amber" title="Daily study streak">
+          <span id="streak-count">0</span> day streak
+        </span>
+        <button type="button" class="btn-manage" id="btn-open-manage">Manage / Import Decks</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="main">
+
+    <!-- Deck Selector Panel -->
+    <section class="panel" aria-label="Vocabulary decks">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2 class="panel-title">Vocabulary Decks</h2>
+          <span class="pill" id="selected-badge">0 cards</span>
+        </div>
+        <div class="panel-actions">
+          <button class="link-btn" id="btn-select-all" type="button">Select all</button>
+          <span style="color:var(--border-strong)">|</span>
+          <button class="link-btn muted" id="btn-clear-all" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="deck-grid" id="deck-grid"></div>
+    </section>
+
+    <!-- Study Toolbar -->
+    <section class="toolbar" aria-label="Study controls">
+      <div class="toolbar-group">
+        <!-- Bidirectional Direction Toggle -->
+        <div class="segmented" role="group" aria-label="Study direction">
+          <button type="button" class="seg-btn active" id="dir-zh-en" data-dir="zh-en">中文 → EN</button>
+          <button type="button" class="seg-btn" id="dir-en-zh" data-dir="en-zh">EN → 中文</button>
+        </div>
+
+        <!-- Review Queue Filter -->
+        <button type="button" class="toggle-btn" id="btn-review-only" aria-pressed="false">
+          <span>Review Queue Only</span>
+          <span id="review-count" style="font-variant-numeric:tabular-nums;">(0)</span>
+        </button>
+      </div>
+
+      <div class="toolbar-group">
+        <button type="button" class="toggle-btn" id="btn-shuffle">Shuffle</button>
+        <div class="counter-badge">
+          <span id="card-index">0</span> / <span id="card-total">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mastery Progress -->
+    <div class="progress-wrap">
+      <div class="progress-track" aria-label="Mastery progress">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="progress-stats">
+        <span id="mastered-stat">0 mastered</span>
+        <span id="remaining-stat">0 remaining</span>
+      </div>
+    </div>
+
+    <!-- Flashcard Stage -->
+    <section class="stage">
+      <!-- Empty State -->
+      <div class="empty-state hidden" id="empty-state">
+        <div class="empty-icon">空</div>
+        <h3 id="empty-title">No cards to show</h3>
+        <p id="empty-desc">Tick one or more vocabulary decks above or turn off Review Queue Only.</p>
+      </div>
+
+      <!-- 3D Flip Card -->
+      <div class="card-scene" id="card-scene" tabindex="0" role="button" aria-label="Flashcard. Press Space or click to flip.">
+        <div class="card-inner" id="card-inner">
+          <!-- Front Face -->
+          <div class="card-face card-front">
+            <div class="card-top">
+              <span class="deck-tag" id="front-deck">Business</span>
+              <span class="status-tag" id="front-status">New</span>
+            </div>
+            <div class="card-body">
+              <div id="front-primary" class="hanzi-lg">投资</div>
+            </div>
+            <div class="card-hint">
+              Click or press <kbd>Space</kbd> to flip
+            </div>
+          </div>
+
+          <!-- Back Face -->
+          <div class="card-face card-back">
+            <div class="card-top">
+              <span class="deck-tag" id="back-deck">Business</span>
+              <span class="status-tag" id="back-status">New</span>
+            </div>
+            <div class="card-body">
+              <div id="back-primary" class="pinyin-main">tóu zī</div>
+              <div id="back-secondary" class="en-sub">investment / to invest</div>
+              <div id="back-tertiary" class="hanzi-sub">投资</div>
+            </div>
+            <div class="card-hint">
+              Rate your recall below
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spaced Repetition Controls -->
+      <div class="controls" id="controls">
+        <button type="button" class="btn-action btn-prev" id="btn-prev">← Prev</button>
+        <button type="button" class="btn-action btn-review" id="btn-review">Need Review</button>
+        <button type="button" class="btn-action btn-gotit" id="btn-gotit">Got It ✓</button>
+        <button type="button" class="btn-action btn-next" id="btn-next">Next →</button>
+      </div>
+    </section>
+
+    <!-- Footer Shortcuts -->
+    <footer class="footer">
+      <div class="shortcuts">
+        <span><kbd>Space</kbd> Flip</span>
+        <span><kbd>←</kbd> or <kbd>1</kbd> Need Review</span>
+        <span><kbd>→</kbd> or <kbd>2</kbd> Got It</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Manage / Import Decks Modal -->
+  <div class="modal-backdrop hidden" id="manage-modal" role="dialog" aria-modal="true" aria-labelledby="manage-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="manage-title">Manage / Import Full HSK 1–6 &amp; Decks</h3>
+        <button type="button" class="modal-close" id="btn-close-manage" aria-label="Close modal">×</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tab-import" role="tab" aria-selected="true">Paste / Upload (CSV, TSV, JSON)</button>
+        <button type="button" class="tab-btn" id="tab-storage" role="tab" aria-selected="false">Storage Info &amp; Reset</button>
+      </div>
+
+      <!-- Tab 1: Import -->
+      <div class="modal-body" id="panel-import">
+        <div class="form-row">
+          <div class="field">
+            <label for="import-deck">Target Deck</label>
+            <select id="import-deck" class="select-input">
+              <option value="hsk1">HSK 1</option>
+              <option value="hsk2">HSK 2</option>
+              <option value="hsk3">HSK 3</option>
+              <option value="hsk4">HSK 4</option>
+              <option value="hsk5">HSK 5</option>
+              <option value="hsk6">HSK 6</option>
+              <option value="business">Business Mandarin (50)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="import-mode">Import Mode</label>
+            <select id="import-mode" class="select-input">
+              <option value="append">Append to existing cards</option>
+              <option value="replace">Replace entire deck</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="import-file">Upload Local File (.csv, .tsv, .txt, .json)</label>
+          <input type="file" id="import-file" class="file-input" accept=".csv,.tsv,.txt,.json" />
+        </div>
+
+        <div class="field">
+          <label for="import-text">Or Paste Vocabulary List</label>
+          <textarea id="import-text" class="textarea-input" placeholder='CSV / TSV example:
+你好,nǐ hǎo,hello
+经济,jīng jì,economy
+
+Or JSON array example:
+[{"zh":"投资","py":"tóu zī","en":"investment"}]'></textarea>
+          <p class="helper-text">
+            Supports <code>Chinese,Pinyin,English</code> (CSV), tab-separated lines (TSV), or JSON arrays using <code>zh/hanzi</code>, <code>py/pinyin</code>, and <code>en/english</code> keys. Automatically saved in <code>localStorage</code> with <code>IndexedDB</code> fallback for large (~5,000+ word) lists.
+          </p>
+        </div>
+
+        <div id="import-feedback" class="import-msg hidden"></div>
+
+        <div class="modal-footer-row">
+          <button type="button" class="btn-secondary" id="btn-clear-textarea">Clear Text</button>
+          <button type="button" class="btn-primary" id="btn-run-import">Import Cards</button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Storage Info & Reset -->
+      <div class="modal-body hidden" id="panel-storage">
+        <p class="helper-text">
+          Current active persistence engine: <strong id="storage-engine-label">localStorage</strong>. Total vocabulary cards stored across all decks: <strong id="storage-total-count">0</strong>.
+        </p>
+
+        <table class="storage-table" aria-label="Deck word counts">
+          <thead>
+            <tr>
+              <th>Deck</th>
+              <th>Source</th>
+              <th style="text-align:right;">Cards</th>
+            </tr>
+          </thead>
+          <tbody id="storage-table-body"></tbody>
+        </table>
+
+        <div id="reset-confirm-bar" class="hidden" style="background:var(--rose-soft);border:1px solid rgba(190,18,60,0.25);padding:0.75rem;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+          <span style="font-size:0.8rem;font-weight:600;color:var(--rose);">Reset all imported decks, progress, and streak to built-in defaults?</span>
+          <div style="display:flex;gap:0.4rem;">
+            <button type="button" class="btn-secondary" id="btn-reset-cancel">Cancel</button>
+            <button type="button" class="btn-danger" id="btn-reset-confirm">Yes, Reset All</button>
+          </div>
+        </div>
+
+        <div class="modal-footer-row" style="margin-top:0.25rem;">
+          <button type="button" class="btn-danger" id="btn-reset-trigger">Reset to Built-in Starter Lists</button>
+          <button type="button" class="btn-secondary" id="btn-close-manage-2">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. BUILT-IN VOCABULARY DECKS (Always Available Offline)
+      // =====================================================================
+      const DECK_META = [
+        { id: 'business', name: 'Business Mandarin', badge: 'Business' },
+        { id: 'hsk1', name: 'HSK 1', badge: 'HSK 1' },
+        { id: 'hsk2', name: 'HSK 2', badge: 'HSK 2' },
+        { id: 'hsk3', name: 'HSK 3', badge: 'HSK 3' },
+        { id: 'hsk4', name: 'HSK 4', badge: 'HSK 4' },
+        { id: 'hsk5', name: 'HSK 5', badge: 'HSK 5' },
+        { id: 'hsk6', name: 'HSK 6', badge: 'HSK 6' }
+      ];
+
+      const BUILTIN_RAW = {
+        // 50 practical Business & Finance Mandarin terms
+        business: [
+          ['投资', 'tóu zī', 'investment / to invest'],
+          ['收益', 'shōu yì', 'return / earnings'],
+          ['风险', 'fēng xiǎn', 'risk'],
+          ['资产', 'zī chǎn', 'asset / assets'],
+          ['股权', 'gǔ quán', 'equity / shareholding'],
+          ['基金', 'jī jīn', 'fund'],
+          ['合并', 'hé bìng', 'merger / to merge'],
+          ['收购', 'shōu gòu', 'acquisition / to acquire'],
+          ['合作', 'hé zuò', 'cooperation / to cooperate'],
+          ['伙伴', 'huǒ bàn', 'partner'],
+          ['谈判', 'tán pàn', 'negotiation / to negotiate'],
+          ['合同', 'hé tong', 'contract'],
+          ['协议', 'xié yì', 'agreement'],
+          ['条款', 'tiáo kuǎn', 'terms / clauses'],
+          ['评估', 'píng gū', 'assessment / evaluation'],
+          ['审计', 'shěn jì', 'audit / to audit'],
+          ['财务', 'cái wù', 'finance / financial affairs'],
+          ['利润', 'lì rùn', 'profit'],
+          ['成本', 'chéng běn', 'cost'],
+          ['预算', 'yù suàn', 'budget'],
+          ['现金流', 'xiàn jīn liú', 'cash flow'],
+          ['回报', 'huí bào', 'return / payback'],
+          ['市场', 'shì chǎng', 'market'],
+          ['战略', 'zhàn lüè', 'strategy'],
+          ['客户', 'kè hù', 'client / customer'],
+          ['需求', 'xū qiú', 'demand'],
+          ['增长', 'zēng zhǎng', 'growth'],
+          ['波动', 'bō dòng', 'volatility / fluctuation'],
+          ['通货膨胀', 'tōng huò péng zhàng', 'inflation'],
+          ['利率', 'lì lǜ', 'interest rate'],
+          ['汇率', 'huì lǜ', 'exchange rate'],
+          ['债券', 'zhài quàn', 'bond'],
+          ['股票', 'gǔ piào', 'stock / share'],
+          ['股息', 'gǔ xī', 'dividend'],
+          ['估值', 'gū zhí', 'valuation'],
+          ['尽职调查', 'jìn zhí diào chá', 'due diligence'],
+          ['基础设施', 'jī chǔ shè shī', 'infrastructure'],
+          ['私募股权', 'sī mù gǔ quán', 'private equity'],
+          ['共同投资', 'gòng tóng tóu zī', 'co-investment'],
+          ['退出', 'tuì chū', 'exit'],
+          ['流动性', 'liú dòng xìng', 'liquidity'],
+          ['合规', 'hé guī', 'compliance'],
+          ['监管', 'jiān guǎn', 'regulation / supervision'],
+          ['治理', 'zhì lǐ', 'governance'],
+          ['可持续发展', 'kě chí xù fā zhǎn', 'sustainability'],
+          ['尽责管理', 'jìn zé guǎn lǐ', 'stewardship'],
+          ['招股书', 'zhāo gǔ shū', 'prospectus'],
+          ['路演', 'lù yǎn', 'roadshow'],
+          ['募资', 'mù zī', 'fundraising'],
+          ['分配', 'fēn pèi', 'distribution / allocation']
+        ],
+        hsk1: [
+          ['爱', 'ài', 'to love'],
+          ['工作', 'gōng zuò', 'work / job'],
+          ['高兴', 'gāo xìng', 'happy / glad'],
+          ['朋友', 'péng you', 'friend'],
+          ['学习', 'xué xí', 'to study'],
+          ['今天', 'jīn tiān', 'today'],
+          ['明天', 'míng tiān', 'tomorrow'],
+          ['昨天', 'zuó tiān', 'yesterday'],
+          ['现在', 'xiàn zài', 'now'],
+          ['电脑', 'diàn nǎo', 'computer'],
+          ['谢谢', 'xiè xie', 'thank you'],
+          ['不客气', 'bú kè qi', "you're welcome"],
+          ['对不起', 'duì bu qǐ', 'sorry'],
+          ['没关系', 'méi guān xi', "it doesn't matter"],
+          ['认识', 'rèn shi', 'to know / meet'],
+          ['医生', 'yī shēng', 'doctor'],
+          ['老师', 'lǎo shī', 'teacher'],
+          ['商店', 'shāng diàn', 'shop / store'],
+          ['多少钱', 'duō shao qián', 'how much money'],
+          ['再见', 'zài jiàn', 'goodbye']
+        ],
+        hsk2: [
+          ['帮助', 'bāng zhù', 'to help'],
+          ['公司', 'gōng sī', 'company'],
+          ['告诉', 'gào su', 'to tell'],
+          ['介绍', 'jiè shào', 'to introduce'],
+          ['觉得', 'jué de', 'to feel / think'],
+          ['开始', 'kāi shǐ', 'to start'],
+          ['可能', 'kě néng', 'maybe / possible'],
+          ['可以', 'kě yǐ', 'can / may'],
+          ['旅游', 'lǚ yóu', 'to travel'],
+          ['便宜', 'pián yi', 'cheap / inexpensive'],
+          ['上班', 'shàng bān', 'to go to work'],
+          ['时间', 'shí jiān', 'time'],
+          ['事情', 'shì qing', 'matter / affair'],
+          ['手机', 'shǒu jī', 'mobile phone'],
+          ['问题', 'wèn tí', 'question / problem'],
+          ['希望', 'xī wàng', 'to hope'],
+          ['已经', 'yǐ jīng', 'already'],
+          ['意思', 'yì si', 'meaning'],
+          ['知道', 'zhī dào', 'to know'],
+          ['准备', 'zhǔn bèi', 'to prepare']
+        ],
+        hsk3: [
+          ['办法', 'bàn fǎ', 'method / way'],
+          ['办公室', 'bàn gōng shì', 'office'],
+          ['必须', 'bì xū', 'must'],
+          ['变化', 'biàn huà', 'change'],
+          ['参加', 'cān jiā', 'to participate'],
+          ['城市', 'chéng shì', 'city'],
+          ['发现', 'fā xiàn', 'to discover'],
+          ['方便', 'fāng biàn', 'convenient'],
+          ['根据', 'gēn jù', 'according to'],
+          ['关系', 'guān xi', 'relationship'],
+          ['环境', 'huán jìng', 'environment'],
+          ['会议', 'huì yì', 'meeting'],
+          ['机会', 'jī huì', 'opportunity'],
+          ['解决', 'jiě jué', 'to solve'],
+          ['经理', 'jīng lǐ', 'manager'],
+          ['决定', 'jué dìng', 'to decide'],
+          ['满意', 'mǎn yì', 'satisfied'],
+          ['努力', 'nǔ lì', 'hardworking'],
+          ['提高', 'tí gāo', 'to improve'],
+          ['重要', 'zhòng yào', 'important']
+        ],
+        hsk4: [
+          ['安排', 'ān pái', 'to arrange'],
+          ['安全', 'ān quán', 'safe / security'],
+          ['保证', 'bǎo zhèng', 'to guarantee'],
+          ['标准', 'biāo zhǔn', 'standard'],
+          ['超过', 'chāo guò', 'to exceed'],
+          ['成功', 'chéng gōng', 'success'],
+          ['出差', 'chū chāi', 'business trip'],
+          ['调查', 'diào chá', 'investigation / survey'],
+          ['发展', 'fā zhǎn', 'development'],
+          ['负责', 'fù zé', 'responsible for'],
+          ['工资', 'gōng zī', 'salary'],
+          ['关键', 'guān jiàn', 'key / crucial'],
+          ['管理', 'guǎn lǐ', 'to manage'],
+          ['经验', 'jīng yàn', 'experience'],
+          ['竞争', 'jìng zhēng', 'to compete'],
+          ['能力', 'néng lì', 'ability'],
+          ['申请', 'shēn qǐng', 'to apply for'],
+          ['收入', 'shōu rù', 'income / revenue'],
+          ['效率', 'xiào lǜ', 'efficiency'],
+          ['责任', 'zé rèn', 'responsibility']
+        ],
+        hsk5: [
+          ['把握', 'bǎ wò', 'grasp / confidence'],
+          ['保持', 'bǎo chí', 'to maintain'],
+          ['报告', 'bào gào', 'report'],
+          ['背景', 'bèi jǐng', 'background'],
+          ['本质', 'běn zhì', 'essence / nature'],
+          ['比例', 'bǐ lì', 'ratio / proportion'],
+          ['避免', 'bì miǎn', 'to avoid'],
+          ['部门', 'bù mén', 'department'],
+          ['承担', 'chéng dān', 'to bear / undertake'],
+          ['持续', 'chí xù', 'continuous / sustain'],
+          ['处理', 'chǔ lǐ', 'to handle / process'],
+          ['促进', 'cù jìn', 'to promote'],
+          ['代表', 'dài biǎo', 'to represent'],
+          ['方案', "fāng 'àn", 'plan / proposal'],
+          ['分析', 'fēn xī', 'to analyze'],
+          ['规模', 'guī mó', 'scale / scope'],
+          ['核心', 'hé xīn', 'core'],
+          ['恢复', 'huī fù', 'to recover'],
+          ['价值', 'jià zhí', 'value'],
+          ['趋势', 'qū shì', 'trend']
+        ],
+        hsk6: [
+          ['报酬', 'bào chóu', 'remuneration / reward'],
+          ['保密', 'bǎo mì', 'confidentiality'],
+          ['报销', 'bào xiāo', 'expense reimbursement'],
+          ['备忘录', 'bèi wàng lù', 'memorandum'],
+          ['飙升', 'biāo shēng', 'to soar / surge'],
+          ['补偿', 'bǔ cháng', 'to compensate'],
+          ['采购', 'cǎi gòu', 'procurement / to procure'],
+          ['策略', 'cè lüè', 'tactics / strategy'],
+          ['偿还', 'cháng huán', 'to repay'],
+          ['承诺', 'chéng nuò', 'commitment / promise'],
+          ['赤字', 'chì zì', 'deficit'],
+          ['磋商', 'cuō shāng', 'to consult / negotiate'],
+          ['担保', 'dān bǎo', 'guarantee / collateral'],
+          ['董事长', 'dǒng shì zhǎng', 'chairman of the board'],
+          ['杠杆', 'gàng gǎn', 'financial leverage'],
+          ['宏观', 'hóng guān', 'macroeconomic'],
+          ['激励', 'jī lì', 'incentive / to motivate'],
+          ['决策', 'jué cè', 'strategic decision'],
+          ['亏损', 'kuī sǔn', 'financial loss'],
+          ['垄断', 'lǒng duàn', 'monopoly / to monopolize']
+        ]
+      };
+
+      function buildBuiltinDecks() {
+        const result = {};
+        DECK_META.forEach(function (deck) {
+          result[deck.id] = (BUILTIN_RAW[deck.id] || []).map(function (row, idx) {
+            return {
+              id: deck.id + '_b_' + idx + '_' + row[0],
+              deckId: deck.id,
+              deckBadge: deck.badge,
+              hanzi: row[0],
+              pinyin: row[1],
+              english: row[2]
+            };
+          });
+        });
+        return result;
+      }
+
+      // =====================================================================
+      // 2. SAFE PERSISTENCE (localStorage + IndexedDB Fallback)
+      // =====================================================================
+      const STATE_KEY = 'mandarin_studio_state_v3';
+      const IDB_NAME = 'MandarinFlashcardStudioDB';
+      const IDB_STORE = 'studio_kv';
+
+      let storageEngine = 'localStorage';
+
+      function openIDB() {
+        return new Promise(function (resolve, reject) {
+          try {
+            if (!window.indexedDB) {
+              return reject(new Error('IndexedDB unavailable'));
+            }
+            const req = window.indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE);
+              }
+            };
+            req.onsuccess = function (e) { resolve(e.target.result); };
+            req.onerror = function (e) { reject(e.target.error); };
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function idbGet(key) {
+        return openIDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { reject(req.error); };
+          });
+        });
+      }
+
+      function idbSet(key, val) {
+        return openIDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const req = tx.objectStore(IDB_STORE).put(val, key);
+            req.onsuccess = function () { resolve(); };
+            req.onerror = function () { reject(req.error); };
+          });
+        });
+      }
+
+      function defaultState() {
+        return {
+          selectedDecks: ['business'],
+          direction: 'zh-en',
+          reviewIds: [],
+          masteredIds: [],
+          streak: 0,
+          lastStudyDate: null,
+          customDecks: {}, // deckId -> array of { id, deckId, deckBadge, hanzi, pinyin, english }
+          deckSources: {}  // deckId -> 'Built-in' | 'Custom'
+        };
+      }
+
+      function sanitizeState(parsed) {
+        const base = defaultState();
+        if (!parsed || typeof parsed !== 'object') return base;
+        return {
+          selectedDecks: Array.isArray(parsed.selectedDecks) ? parsed.selectedDecks : base.selectedDecks,
+          direction: parsed.direction === 'en-zh' ? 'en-zh' : 'zh-en',
+          reviewIds: Array.isArray(parsed.reviewIds) ? parsed.reviewIds : [],
+          masteredIds: Array.isArray(parsed.masteredIds) ? parsed.masteredIds : [],
+          streak: typeof parsed.streak === 'number' ? parsed.streak : 0,
+          lastStudyDate: typeof parsed.lastStudyDate === 'string' ? parsed.lastStudyDate : null,
+          customDecks: (parsed.customDecks && typeof parsed.customDecks === 'object') ? parsed.customDecks : {},
+          deckSources: (parsed.deckSources && typeof parsed.deckSources === 'object') ? parsed.deckSources : {}
+        };
+      }
+
+      function updateSaveBadge() {
+        const statusEl = document.getElementById('save-status');
+        const engineLabel = document.getElementById('storage-engine-label');
+        if (statusEl) {
+          statusEl.textContent = storageEngine === 'Session' ? 'Session Only' : 'Saved';
+        }
+        if (engineLabel) {
+          engineLabel.textContent = storageEngine;
+        }
+      }
+
+      function saveState() {
+        const payload = JSON.stringify(state);
+        try {
+          window.localStorage.setItem(STATE_KEY, payload);
+          storageEngine = 'localStorage';
+          updateSaveBadge();
+          // Mirror large decks into IndexedDB in background if available
+          idbSet(STATE_KEY, state).catch(function () {});
+        } catch (err) {
+          // localStorage quota exceeded or blocked -> fallback to IndexedDB
+          idbSet(STATE_KEY, state)
+            .then(function () {
+              storageEngine = 'IndexedDB';
+              updateSaveBadge();
+            })
+            .catch(function () {
+              storageEngine = 'Session';
+              updateSaveBadge();
+            });
+        }
+      }
+
+      function loadInitialState(callback) {
+        try {
+          const raw = window.localStorage.getItem(STATE_KEY);
+          if (raw) {
+            storageEngine = 'localStorage';
+            callback(sanitizeState(JSON.parse(raw)));
+            return;
+          }
+        } catch (err) {
+          // Ignore and try IndexedDB
+        }
+
+        idbGet(STATE_KEY)
+          .then(function (val) {
+            if (val) {
+              storageEngine = 'IndexedDB';
+              callback(sanitizeState(val));
+            } else {
+              callback(defaultState());
+            }
+          })
+          .catch(function () {
+            callback(defaultState());
+          });
+      }
+
+      // =====================================================================
+      // 3. APP STATE & HELPERS
+      // =====================================================================
+      const BUILTIN_DECKS = buildBuiltinDecks();
+      let state = defaultState();
+      let reviewOnly = false;
+      let activeQueue = [];
+      let currentIndex = 0;
+      let isFlipped = false;
+
+      const $ = function (id) { return document.getElementById(id); };
+
+      const deckGrid = $('deck-grid');
+      const cardScene = $('card-scene');
+      const cardInner = $('card-inner');
+      const emptyState = $('empty-state');
+      const controlsEl = $('controls');
+      const manageModal = $('manage-modal');
+
+      function getDeckCards(deckId) {
+        if (state.customDecks && Array.isArray(state.customDecks[deckId])) {
+          return state.customDecks[deckId];
+        }
+        return BUILTIN_DECKS[deckId] || [];
+      }
+
+      function getAllSelectedCards() {
+        let out = [];
+        state.selectedDecks.forEach(function (deckId) {
+          out = out.concat(getDeckCards(deckId));
+        });
+        return out;
+      }
+
+      function updateStreak() {
+        const today = new Date().toISOString().slice(0, 10);
+        if (state.lastStudyDate === today) return;
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        state.streak = state.lastStudyDate === yesterday ? state.streak + 1 : 1;
+        state.lastStudyDate = today;
+      }
+
+      function getCardStatus(cardId) {
+        if (state.masteredIds.indexOf(cardId) !== -1) return 'mastered';
+        if (state.reviewIds.indexOf(cardId) !== -1) return 'review';
+        return 'new';
+      }
+
+      /**
+       * Instant spoiler-free flip reset:
+       * Disables CSS 3D transition, resets isFlipped to false,
+       * forces browser reflow, and re-enables transition.
+       */
+      function snapToFront() {
+        cardInner.classList.add('no-transition');
+        isFlipped = false;
+        cardScene.classList.remove('is-flipped');
+        void cardInner.offsetWidth;
+        cardInner.classList.remove('no-transition');
+      }
+
+      function setFlipped(nextVal) {
+        isFlipped = Boolean(nextVal);
+        cardScene.classList.toggle('is-flipped', isFlipped);
+      }
+
+      // =====================================================================
+      // 4. RENDERING
+      // =====================================================================
+      function renderDecks() {
+        deckGrid.innerHTML = '';
+        DECK_META.forEach(function (deck) {
+          const cards = getDeckCards(deck.id);
+          const isChecked = state.selectedDecks.indexOf(deck.id) !== -1;
+
+          const label = document.createElement('label');
+          label.className = 'deck-label';
+          label.innerHTML =
+            '<input type="checkbox" class="deck-checkbox" value="' + deck.id + '"' + (isChecked ? ' checked' : '') + ' />' +
+            '<div class="deck-card">' +
+              '<div>' +
+                '<div class="deck-name">' + deck.name + '</div>' +
+                '<div class="deck-count">' + cards.length + ' cards</div>' +
+              '</div>' +
+              '<div class="check-box">' +
+                '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>' +
+              '</div>' +
+            '</div>';
+
+          label.querySelector('input').addEventListener('change', function (e) {
+            if (e.target.checked) {
+              if (state.selectedDecks.indexOf(deck.id) === -1) state.selectedDecks.push(deck.id);
+            } else {
+              state.selectedDecks = state.selectedDecks.filter(function (id) { return id !== deck.id; });
+            }
+            saveState();
+            rebuildQueue(true);
+          });
+
+          deckGrid.appendChild(label);
+        });
+      }
+
+      function renderStorageTable() {
+        const tbody = $('storage-table-body');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        let total = 0;
+
+        DECK_META.forEach(function (deck) {
+          const count = getDeckCards(deck.id).length;
+          total += count;
+          const isCustom = Array.isArray(state.customDecks[deck.id]);
+          const sourceLabel = isCustom ? (state.deckSources[deck.id] || 'Imported') : 'Built-in';
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td><strong>' + deck.name + '</strong></td>' +
+            '<td style="color:var(--text-subtle);">' + sourceLabel + '</td>' +
+            '<td class="num">' + count.toLocaleString() + '</td>';
+          tbody.appendChild(tr);
+        });
+
+        $('storage-total-count').textContent = total.toLocaleString();
+      }
+
+      function updateDirectionUI() {
+        $('dir-zh-en').classList.toggle('active', state.direction === 'zh-en');
+        $('dir-en-zh').classList.toggle('active', state.direction === 'en-zh');
+      }
+
+      function updateStats() {
+        const selectedCards = getAllSelectedCards();
+        const total = selectedCards.length;
+        const mastered = selectedCards.filter(function (c) {
+          return state.masteredIds.indexOf(c.id) !== -1;
+        }).length;
+        const review = selectedCards.filter(function (c) {
+          return state.reviewIds.indexOf(c.id) !== -1;
+        }).length;
+
+        $('selected-badge').textContent = total.toLocaleString() + (total === 1 ? ' card' : ' cards');
+        $('review-count').textContent = '(' + review + ')';
+        $('streak-count').textContent = String(state.streak);
+        $('mastered-stat').textContent = mastered.toLocaleString() + ' mastered';
+        $('remaining-stat').textContent = (total - mastered).toLocaleString() + ' remaining';
+        $('progress-fill').style.width = total > 0 ? Math.round((mastered / total) * 100) + '%' : '0%';
+      }
+
+      function rebuildQueue(resetIndex) {
+        const selectedCards = getAllSelectedCards();
+        activeQueue = reviewOnly
+          ? selectedCards.filter(function (c) { return state.reviewIds.indexOf(c.id) !== -1; })
+          : selectedCards.slice();
+
+        if (resetIndex) {
+          currentIndex = 0;
+        } else if (currentIndex >= activeQueue.length) {
+          currentIndex = Math.max(0, activeQueue.length - 1);
+        }
+
+        updateStats();
+        renderCard();
+      }
+
+      function renderCard() {
+        // Snap back instantly before changing any text
+        snapToFront();
+
+        const total = activeQueue.length;
+        $('card-total').textContent = String(total);
+        $('card-index').textContent = total > 0 ? String(currentIndex + 1) : '0';
+
+        if (total === 0) {
+          cardScene.classList.add('hidden');
+          controlsEl.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          if (state.selectedDecks.length === 0) {
+            $('empty-title').textContent = 'No decks selected';
+            $('empty-desc').textContent = 'Tick one or more vocabulary decks above to start studying.';
+          } else if (reviewOnly) {
+            $('empty-title').textContent = 'Review queue is empty';
+            $('empty-desc').textContent = 'All caught up! Turn off Review Queue Only to practice all cards.';
+          }
+          return;
+        }
+
+        cardScene.classList.remove('hidden');
+        controlsEl.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+
+        const card = activeQueue[currentIndex];
+        const status = getCardStatus(card.id);
+        const statusLabel = status === 'mastered' ? 'Mastered' : (status === 'review' ? 'Need Review' : 'New');
+        const statusClass = 'status-tag' + (status !== 'new' ? ' ' + status : '');
+
+        $('front-deck').textContent = card.deckBadge;
+        $('back-deck').textContent = card.deckBadge;
+        $('front-status').textContent = statusLabel;
+        $('front-status').className = statusClass;
+        $('back-status').textContent = statusLabel;
+        $('back-status').className = statusClass;
+
+        const frontPrimary = $('front-primary');
+        const backPrimary = $('back-primary');
+        const backSecondary = $('back-secondary');
+        const backTertiary = $('back-tertiary');
+
+        if (state.direction === 'en-zh') {
+          frontPrimary.textContent = card.english;
+          frontPrimary.className = 'en-lg';
+
+          backPrimary.textContent = card.hanzi;
+          backPrimary.className = 'hanzi-lg';
+          backSecondary.textContent = card.pinyin;
+          backSecondary.className = 'pinyin-main';
+          backTertiary.textContent = card.english;
+          backTertiary.className = 'en-sub';
+        } else {
+          frontPrimary.textContent = card.hanzi;
+          frontPrimary.className = 'hanzi-lg';
+
+          backPrimary.textContent = card.pinyin;
+          backPrimary.className = 'pinyin-main';
+          backSecondary.textContent = card.english;
+          backSecondary.className = 'en-sub';
+          backTertiary.textContent = card.hanzi;
+          backTertiary.className = 'hanzi-sub';
+        }
+      }
+
+      // =====================================================================
+      // 5. STUDY ACTIONS
+      // =====================================================================
+      function markCard(type) {
+        if (activeQueue.length === 0) return;
+        const card = activeQueue[currentIndex];
+
+        state.reviewIds = state.reviewIds.filter(function (id) { return id !== card.id; });
+        state.masteredIds = state.masteredIds.filter(function (id) { return id !== card.id; });
+
+        if (type === 'gotit') {
+          state.masteredIds.push(card.id);
+        } else {
+          state.reviewIds.push(card.id);
+        }
+
+        updateStreak();
+        saveState();
+
+        if (reviewOnly && type === 'gotit') {
+          rebuildQueue(false);
+        } else {
+          currentIndex = (currentIndex + 1) % activeQueue.length;
+          updateStats();
+          renderCard();
+        }
+      }
+
+      function nextCard() {
+        if (activeQueue.length === 0) return;
+        currentIndex = (currentIndex + 1) % activeQueue.length;
+        renderCard();
+      }
+
+      function prevCard() {
+        if (activeQueue.length === 0) return;
+        currentIndex = (currentIndex - 1 + activeQueue.length) % activeQueue.length;
+        renderCard();
+      }
+
+      function shuffleQueue() {
+        if (activeQueue.length <= 1) return;
+        for (let i = activeQueue.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = activeQueue[i];
+          activeQueue[i] = activeQueue[j];
+          activeQueue[j] = tmp;
+        }
+        currentIndex = 0;
+        renderCard();
+      }
+
+      // =====================================================================
+      // 6. IMPORT PARSER (CSV / TSV / JSON)
+      // =====================================================================
+      function parseVocabularyInput(rawText, deckId) {
+        const trimmed = (rawText || '').trim();
+        if (!trimmed) throw new Error('Please paste vocabulary text or select a file first.');
+
+        const meta = DECK_META.find(function (d) { return d.id === deckId; });
+        const badge = meta ? meta.badge : deckId;
+        const stamp = Date.now().toString(36);
+        const cards = [];
+
+        // Try JSON array format first
+        if (trimmed.charAt(0) === '[') {
+          let arr;
+          try {
+            arr = JSON.parse(trimmed);
+          } catch (e) {
+            throw new Error('Invalid JSON syntax. Ensure it is a valid JSON array of objects.');
+          }
+          if (!Array.isArray(arr)) throw new Error('JSON must be an array.');
+          arr.forEach(function (item, idx) {
+            if (!item || typeof item !== 'object') return;
+            const zh = String(item.zh || item.hanzi || item.chinese || item.word || '').trim();
+            const py = String(item.py || item.pinyin || '').trim();
+            const en = String(item.en || item.english || item.meaning || '').trim();
+            if (zh && (py || en)) {
+              cards.push({
+                id: deckId + '_c_' + stamp + '_' + idx,
+                deckId: deckId,
+                deckBadge: badge,
+                hanzi: zh,
+                pinyin: py,
+                english: en
+              });
+            }
+          });
+        } else {
+          // CSV or TSV line-by-line format
+          const lines = trimmed.split(/\r?\n/);
+          lines.forEach(function (line, idx) {
+            const clean = line.trim();
+            if (!clean) return;
+            let parts;
+            if (clean.indexOf('\t') !== -1) {
+              parts = clean.split('\t');
+            } else {
+              // Respect quoted commas if present
+              parts = clean.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+            }
+            if (parts.length < 2) return;
+            const zh = (parts[0] || '').replace(/^"|"$/g, '').trim();
+            const py = (parts[1] || '').replace(/^"|"$/g, '').trim();
+            const en = (parts.slice(2).join(', ') || '').replace(/^"|"$/g, '').trim();
+
+            // Skip optional header row
+            if (idx === 0 && /^(zh|hanzi|chinese)$/i.test(zh) && /^(py|pinyin)$/i.test(py)) return;
+            if (!zh) return;
+
+            cards.push({
+              id: deckId + '_c_' + stamp + '_' + idx,
+              deckId: deckId,
+              deckBadge: badge,
+              hanzi: zh,
+              pinyin: py,
+              english: en || '—'
+            });
+          });
+        }
+
+        if (cards.length === 0) {
+          throw new Error('No valid vocabulary entries found. Use Chinese,Pinyin,English or JSON format.');
+        }
+        return cards;
+      }
+
+      function showImportFeedback(msg, isError) {
+        const el = $('import-feedback');
+        el.textContent = msg;
+        el.className = 'import-msg ' + (isError ? 'err' : 'ok');
+        el.classList.remove('hidden');
+      }
+
+      // =====================================================================
+      // 7. MODAL & EVENT WIRING
+      // =====================================================================
+      function openManageModal(tabName) {
+        manageModal.classList.remove('hidden');
+        $('reset-confirm-bar').classList.add('hidden');
+        switchTab(tabName || 'import');
+        renderStorageTable();
+      }
+
+      function closeManageModal() {
+        manageModal.classList.add('hidden');
+      }
+
+      function switchTab(tabName) {
+        const isImport = tabName === 'import';
+        $('tab-import').classList.toggle('active', isImport);
+        $('tab-import').setAttribute('aria-selected', String(isImport));
+        $('tab-storage').classList.toggle('active', !isImport);
+        $('tab-storage').setAttribute('aria-selected', String(!isImport));
+        $('panel-import').classList.toggle('hidden', !isImport);
+        $('panel-storage').classList.toggle('hidden', isImport);
+      }
+
+      function bindEvents() {
+        cardScene.addEventListener('click', function () {
+          setFlipped(!isFlipped);
+        });
+
+        $('btn-prev').addEventListener('click', prevCard);
+        $('btn-next').addEventListener('click', nextCard);
+        $('btn-review').addEventListener('click', function () { markCard('review'); });
+        $('btn-gotit').addEventListener('click', function () { markCard('gotit'); });
+        $('btn-shuffle').addEventListener('click', shuffleQueue);
+
+        $('btn-select-all').addEventListener('click', function () {
+          state.selectedDecks = DECK_META.map(function (d) { return d.id; });
+          saveState();
+          renderDecks();
+          rebuildQueue(true);
+        });
+
+        $('btn-clear-all').addEventListener('click', function () {
+          state.selectedDecks = [];
+          saveState();
+          renderDecks();
+          rebuildQueue(true);
+        });
+
+        $('dir-zh-en').addEventListener('click', function () {
+          if (state.direction === 'zh-en') return;
+          state.direction = 'zh-en';
+          updateDirectionUI();
+          saveState();
+          renderCard();
+        });
+
+        $('dir-en-zh').addEventListener('click', function () {
+          if (state.direction === 'en-zh') return;
+          state.direction = 'en-zh';
+          updateDirectionUI();
+          saveState();
+          renderCard();
+        });
+
+        $('btn-review-only').addEventListener('click', function () {
+          reviewOnly = !reviewOnly;
+          this.classList.toggle('active', reviewOnly);
+          this.setAttribute('aria-pressed', String(reviewOnly));
+          rebuildQueue(true);
+        });
+
+        // Modal controls
+        $('btn-open-manage').addEventListener('click', function () { openManageModal('import'); });
+        $('btn-close-manage').addEventListener('click', closeManageModal);
+        $('btn-close-manage-2').addEventListener('click', closeManageModal);
+        $('tab-import').addEventListener('click', function () { switchTab('import'); });
+        $('tab-storage').addEventListener('click', function () {
+          switchTab('storage');
+          renderStorageTable();
+        });
+
+        manageModal.addEventListener('click', function (e) {
+          if (e.target === manageModal) closeManageModal();
+        });
+
+        // File upload reader
+        $('import-file').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            $('import-text').value = String(ev.target.result || '');
+            showImportFeedback('Loaded "' + file.name + '". Click "Import Cards" to add it to the deck.', false);
+          };
+          reader.onerror = function () {
+            showImportFeedback('Failed to read the selected file.', true);
+          };
+          reader.readAsText(file);
+        });
+
+        $('btn-clear-textarea').addEventListener('click', function () {
+          $('import-text').value = '';
+          $('import-file').value = '';
+          $('import-feedback').classList.add('hidden');
+        });
+
+        $('btn-run-import').addEventListener('click', function () {
+          const deckId = $('import-deck').value;
+          const mode = $('import-mode').value;
+          const rawText = $('import-text').value;
+
+          try {
+            const newCards = parseVocabularyInput(rawText, deckId);
+            if (mode === 'replace') {
+              state.customDecks[deckId] = newCards;
+            } else {
+              const existing = getDeckCards(deckId).slice();
+              state.customDecks[deckId] = existing.concat(newCards);
+            }
+            state.deckSources[deckId] = mode === 'replace' ? 'Custom (Replaced)' : 'Custom (Appended)';
+            if (state.selectedDecks.indexOf(deckId) === -1) {
+              state.selectedDecks.push(deckId);
+            }
+            saveState();
+            renderDecks();
+            renderStorageTable();
+            rebuildQueue(true);
+            showImportFeedback('Successfully imported ' + newCards.length.toLocaleString() + ' cards into ' + deckId.toUpperCase() + '.', false);
+          } catch (err) {
+            showImportFeedback(err.message || 'Import failed.', true);
+          }
+        });
+
+        // Reset flow
+        $('btn-reset-trigger').addEventListener('click', function () {
+          $('reset-confirm-bar').classList.remove('hidden');
+        });
+
+        $('btn-reset-cancel').addEventListener('click', function () {
+          $('reset-confirm-bar').classList.add('hidden');
+        });
+
+        $('btn-reset-confirm').addEventListener('click', function () {
+          state = defaultState();
+          reviewOnly = false;
+          $('btn-review-only').classList.remove('active');
+          $('btn-review-only').setAttribute('aria-pressed', 'false');
+          $('reset-confirm-bar').classList.add('hidden');
+          saveState();
+          updateDirectionUI();
+          renderDecks();
+          renderStorageTable();
+          rebuildQueue(true);
+        });
+
+        // Keyboard shortcuts
+        window.addEventListener('keydown', function (e) {
+          if (!manageModal.classList.contains('hidden')) {
+            if (e.key === 'Escape') closeManageModal();
+            return;
+          }
+          const tag = document.activeElement ? document.activeElement.tagName : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+          if (e.code === 'Space') {
+            e.preventDefault();
+            setFlipped(!isFlipped);
+          } else if (e.code === 'ArrowRight' || e.key === '2') {
+            e.preventDefault();
+            markCard('gotit');
+          } else if (e.code === 'ArrowLeft' || e.key === '1') {
+            e.preventDefault();
+            markCard('review');
+          }
+        });
+      }
+
+      // =====================================================================
+      // 8. BOOTSTRAP
+      // =====================================================================
+      function boot() {
+        loadInitialState(function (loaded) {
+          state = loaded;
+          updateSaveBadge();
+          updateDirectionUI();
+          renderDecks();
+          rebuildQueue(true);
+          bindEvents();
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
