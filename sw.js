@@ -1,4 +1,4 @@
-const CACHE = 'mandarin-cards-v2';
+const CACHE = 'mandarin-cards-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
